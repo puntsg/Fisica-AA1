@@ -52,6 +52,15 @@ public class MyRobotController : MonoBehaviour
     Vector3[] initPos;
     CustomQuaternion[] initRot;
     public Rigidbody rb;
+
+    enum ControlMode
+    {
+        Body,
+        ArmX,
+        ArmZ
+    }
+
+    ControlMode currentMode;
     private void Start()
     {
         //Configuramos las listas
@@ -84,6 +93,8 @@ public class MyRobotController : MonoBehaviour
         }
 
         rb = GetComponent<Rigidbody>();
+
+        currentMode = ControlMode.Body;
     }
 
     static CustomQuaternion ToCustomQuaternion(Quaternion q)
@@ -127,6 +138,14 @@ public class MyRobotController : MonoBehaviour
             MoveShovel();
         if(Input.GetKeyDown(KeyCode.R) && (shovelRotationEnabled && armRotationEnabled && bodyRotationEnabled))
             RestoreRotations();
+        if(Input.GetKeyDown(KeyCode.Alpha1))
+            currentMode = ControlMode.Body;
+        if (Input.GetKeyDown(KeyCode.Alpha2))
+            currentMode = ControlMode.ArmX;
+        if(Input.GetKeyDown(KeyCode.Alpha3))
+            currentMode = ControlMode.ArmZ;
+
+        Debug.Log(currentMode);
     }
     private void Move()
     {
@@ -240,10 +259,12 @@ public class MyRobotController : MonoBehaviour
     void MoveArm()
     {
         Joint baseJoint = jointData[1];
-        float newArmAngleX = armRotationX + mouseInput.y * rotationSpeed;
+        float factorX = currentMode == ControlMode.Body || currentMode == ControlMode.ArmX ? 1f : 0f;
+        float factorZ = currentMode == ControlMode.Body || currentMode == ControlMode.ArmZ ? 1f : 0f;
+        float newArmAngleX = armRotationX + mouseInput.y * rotationSpeed * factorX;
         newArmAngleX = Mathf.Clamp(newArmAngleX, baseJoint.MinAngle, baseJoint.MaxAngle);
         float deltaX = newArmAngleX - armRotationX;
-        float newArmAngleZ = armRotationZ + mouseInput.x * rotationSpeed;
+        float newArmAngleZ = armRotationZ + mouseInput.x * rotationSpeed * factorZ;
         newArmAngleZ = Mathf.Clamp(newArmAngleZ, baseJoint.MinAngle, baseJoint.MaxAngle);
         float deltaZ = newArmAngleZ - armRotationZ;
         for (int i = 0; i < armSegments.Count; i++)
