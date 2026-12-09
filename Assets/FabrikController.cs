@@ -11,11 +11,11 @@ public class FabrikController : MonoBehaviour
     public class Arm
     {
         public List<Transform> joints;
-        public List<Transform> acummulatedJoints;
+        [NonSerialized]public List<Transform> acummulatedJoints;
         public List<Vector3> links => GetLinks();
-        public List<float> lengths;
+        [NonSerialized] public List<float> lengths;
         public List<Vector3> acummulatedLinks => GetAcummulatedLinks();
-        [SerializeReference] public List<Arm> subarms;
+        public List<Arm> subarms;
         public Transform target;
         public Vector3 targetPos;
         public float distance => GetDistance();
