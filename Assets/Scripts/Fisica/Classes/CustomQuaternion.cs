@@ -5,6 +5,12 @@ using UnityEngine;
 public class CustomQuaternion
 {
     public float w, x, y, z;
+    public static CustomQuaternion Convert(Quaternion quaternionToConvert) { 
+        return new CustomQuaternion(quaternionToConvert.w, quaternionToConvert.x, quaternionToConvert.y, quaternionToConvert.z); 
+    }
+    public static Quaternion Convert(CustomQuaternion quaternionToConvert) { 
+        return new Quaternion(quaternionToConvert.x, quaternionToConvert.y, quaternionToConvert.z, quaternionToConvert.w); 
+    }
     public CustomQuaternion(float new_w, float new_x, float new_y, float new_z)
     {   
         w = new_w;
