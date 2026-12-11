@@ -29,6 +29,7 @@ public class Vec3
     public static Vec3 left => new Vec3(-1, 0, 0);
     public static Vec3 right => new Vec3(1, 0, 0);
 
-    public static Vec3 one => new Vec3(0, 0, 1);
-    public static Vec3 zero => new Vec3(0, 0, -1);
+    public static Vec3 one => new Vec3(1, 1, 1);
+    public static Vec3 zero => new Vec3(0, 0, 0);
+    public static Vec3 minus => new Vec3(-1, -1, -1);
 }

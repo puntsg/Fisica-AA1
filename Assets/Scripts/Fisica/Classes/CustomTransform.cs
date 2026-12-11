@@ -13,20 +13,22 @@ public class CustomTransform : MonoBehaviour
     public bool obtainPosOnUpdate = true;
     public bool obtainRotationOnUpdate = true;
 
-    private void FixedUpdate()
+    private void Awake(){CopyTransform(this.transform);}
+    
+    void FixedUpdate()
     {
-        //Apply
-        if (applyPosOnUpdate)
-            transform.position = Vec3.Convert(position);
-        if(applyRotationOnUpdate)
-            transform.rotation =CustomQuaternion.Convert(rotation);
+            //Apply
+            if (applyPosOnUpdate)
+                transform.position = Vec3.Convert(position);
+            if (applyRotationOnUpdate)
+                transform.rotation = CustomQuaternion.Convert(rotation);
 
-        //Obtain
-        if(obtainPosOnUpdate)
-            position = Vec3.Convert(transform.position);   
-        if(obtainRotationOnUpdate)
-            rotation = CustomQuaternion.Convert(transform.rotation);
-    }
+            //Obtain
+            if (obtainPosOnUpdate)
+                position = Vec3.Convert(transform.position);
+            if (obtainRotationOnUpdate)
+                rotation = CustomQuaternion.Convert(transform.rotation);
+     }
 
     void CopyTransform(Transform transformToCopy)
     {
@@ -37,14 +39,16 @@ public class CustomTransform : MonoBehaviour
 
     //https://gamedev.stackexchange.com/questions/190054/how-to-calculate-the-forward-up-right-vectors-using-the-rotation-angles
     //pitch x, yaw y, roll z
+    
     //Fwd, bwd
     public Vec3 forward => GetForwardVector();
     Vec3 GetForwardVector()
     {
+        Vec3 eulerRot = rotation.ToEuler();
         return new Vec3(
-            Mathf.Cos(rotation.z) * Mathf.Sin(rotation.y),
-            -Mathf.Sin(rotation.z),
-            Mathf.Cos(rotation.z) * Mathf.Cos(rotation.y)
+            Mathf.Cos(eulerRot.x) * Mathf.Sin(eulerRot.y),
+            -Mathf.Sin(eulerRot.x),
+            Mathf.Cos(eulerRot.x) * Mathf.Cos(eulerRot.y)
         );
     }
     public Vec3 backward => GetBackwardVector();
@@ -61,10 +65,11 @@ public class CustomTransform : MonoBehaviour
     public Vec3 right => GetRightVector();
     Vec3 GetRightVector()
     {
+        Vec3 eulerRot = rotation.ToEuler();
         return new Vec3(
-            Mathf.Cos(rotation.y),
-            0,
-            -Mathf.Sin(rotation.y)
+            Mathf.Cos(eulerRot.y) * Mathf.Cos(eulerRot.z) + Mathf.Sin(eulerRot.y) * Mathf.Sin(eulerRot.x) * Mathf.Sin(eulerRot.z),
+            Mathf.Cos(eulerRot.x) * Mathf.Sin(eulerRot.z),
+            -Mathf.Sin(eulerRot.y) * Mathf.Cos(eulerRot.z) + Mathf.Cos(eulerRot.y) * Mathf.Sin(eulerRot.x) * Mathf.Sin(eulerRot.z)
         );
     }
     public Vec3 left => GetLeftVector();
@@ -77,14 +82,15 @@ public class CustomTransform : MonoBehaviour
         );
     }
 
+
     //Up Down
     public Vec3 up => GetUpVector();
     Vec3 GetUpVector()
     {
         return new Vec3(
-            Mathf.Sin(rotation.x) * Mathf.Sin(rotation.y),
-            Mathf.Cos(rotation.x),
-            Mathf.Sin(rotation.x) * Mathf.Cos(rotation.y)
+            forward.y * right.z - forward.z * right.y,
+            forward.z * right.x - forward.x * right.z,
+            forward.x * right.y - forward.y * right.x
         );
     }
     public Vec3 down => GetDownVector();

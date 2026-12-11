@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using Unity.VisualScripting;
 using UnityEngine;
+using static UnityEditor.PlayerSettings;
 
 public class CustomQuaternion
 {
@@ -87,5 +88,17 @@ public class CustomQuaternion
         float clamP = Math.Min(absP, 1.0f);
         float rad = MathF.Acos(clamP) * 2.0f;
         return rad * (180.0f / MathF.PI);
+    }
+    public Vec3 ToEuler()
+    {
+        //formula sacada de wikipedia: https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles#Quaternion_to_angles_(in_ZYX_sequence)_conversion
+        return new Vec3(
+            //pitch θ X
+            Mathf.Asin(2 * (w * x - y * z)),
+            //yaw ψ  Y
+            Mathf.Atan2(2 * (x * z + w * y), 1 - 2 * ((x * x) + (y * y))),
+            //roll ϕ  Z
+            Mathf.Atan2(2 * (x * y + w * z), 1 - 2 * ((x * x) + (z * z)))
+         ); 
     }
 }
