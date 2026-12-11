@@ -1,7 +1,6 @@
 ﻿using System;
 using Unity.VisualScripting;
 using UnityEngine;
-using static UnityEditor.PlayerSettings;
 
 public class CustomQuaternion
 {
@@ -100,5 +99,27 @@ public class CustomQuaternion
             //roll ϕ  Z
             Mathf.Atan2(2 * (x * y + w * z), 1 - 2 * ((x * x) + (z * z)))
          ); 
+    }
+    public CustomQuaternion FromEuler(Vec3 eulerAngles)
+    {
+        //formula sacada de wikipedia: https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles#Angles_(in_ZYX_sequence)_to_quaternion_conversion
+        float cx = Mathf.Cos(eulerAngles.x / 2);
+        float sx = Mathf.Sin(eulerAngles.x/2);
+
+        float cy = Mathf.Cos(eulerAngles.y / 2);
+        float sy = Mathf.Sin(eulerAngles.y / 2);
+
+        float cz = Mathf.Cos(eulerAngles.z / 2);
+        float sz = Mathf.Sin(eulerAngles.z / 2);
+        return new CustomQuaternion(
+            //Magnitude W
+            cx * cy * cz + sx * sy * sz,
+            //pitch θ X
+            sx * cy * cz - cx * sy * sz,
+            //yaw ψ  Y
+            cx * sy * cz + sx * cy * sz,
+            //roll ϕ  Z
+            cx * cy * sz - sx * sy * cz
+         );
     }
 }
