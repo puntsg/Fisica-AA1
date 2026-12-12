@@ -1,5 +1,4 @@
 using UnityEngine;
-
 public class Vec3
 {
     public float x, y, z; 
@@ -32,4 +31,69 @@ public class Vec3
     public static Vec3 one => new Vec3(1, 1, 1);
     public static Vec3 zero => new Vec3(0, 0, 0);
     public static Vec3 minus => new Vec3(-1, -1, -1);
+
+
+    //Operaciones vectoriales sacadas de prácticas de años anteriores
+    public static float Magnitude(Vec3 u) => Mathf.Sqrt((u.x * u.x) + (u.y * u.y) + (u.z * u.z));
+    public float GetMagnitude() => Magnitude(this); 
+    public static float Distance(Vec3 a, Vec3 b) => Magnitude(a - b);
+
+    public static Vec3 operator + (Vec3 a, Vec3 b) => new Vec3(a.x + b.x, a.y + b.y, a.z + b.z);
+    public static Vec3 operator -(Vec3 a, Vec3 b) => new Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+    public static Vec3 operator *(Vec3 a, Vec3 b) => new Vec3(a.x * b.x, a.y * b.y, a.z * b.z);
+
+    public static Vec3 operator +(Vec3 a, float b) => new Vec3(a.x + b, a.y + b, a.z + b);
+    public static Vec3 operator -(Vec3 a, float b) => new Vec3(a.x - b, a.y - b, a.z - b);
+    public static Vec3 operator *(Vec3 a, float b) => new Vec3(a.x * b, a.y * b, a.z * b);
+
+    public static Vec3 operator /(Vec3 a, float b) => new Vec3(a.x / b, a.y / b, a.z / b);
+    public static Vec3 operator +(float b, Vec3 a) => a + b;
+    public static Vec3 operator -(float b, Vec3 a) => new Vec3(b - a.x, b - a.y, b - a.z); 
+    public static Vec3 operator *(float b, Vec3 a) => a * b;
+    public static Vec3 operator /(float b, Vec3 a) => new Vec3(b / a.x, b / a.y, b / a.z);
+
+    public static Vec3 operator -(Vec3 a) => new Vec3(-a.x, -a.y , -a.z);
+
+    public static float DotProduct(Vec3 a, Vec3 b) => ((a.x * b.x) + (a.y * b.y) + (a.z * b.z));
+    
+    public void Normalize()
+    {
+        Vec3 normalizedVector = GetNormalizedVector(new Vec3(x,y,z));
+        this.x = normalizedVector.x;
+        this.y = normalizedVector.y;
+        this.z = normalizedVector.z;
+    }
+
+    public static Vec3 GetNormalizedVector(Vec3 u) {
+        float magnitude = Magnitude(u);
+        if (magnitude != 0)
+        {
+            return new Vec3(
+                u.x / magnitude,
+                u.y / magnitude,
+                u.z / magnitude
+            );
+        }
+        else
+            return Vec3.zero;
+    }
+    public Vec3 GetNormalizedVector() => GetNormalizedVector(this);
+
+    public Vec3 OrthoProjection(Vec3 v) => OrthoProjection(this, v);
+    public static Vec3 OrthoProjection(Vec3 u, Vec3 v)
+    {
+        float dot = DotProduct(u, v);
+        float squaredMagnitude = Magnitude(u) * Magnitude(u);
+        return new Vec3(
+            (dot / squaredMagnitude) * u.x,
+            (dot / squaredMagnitude) * u.y,
+            (dot / squaredMagnitude) * u.z
+        );
+    }
+    public Vec3 CrossProduct(Vec3 v) => CrossProduct(this, v);
+    public static Vec3 CrossProduct(Vec3 u, Vec3 v) => new Vec3(
+          u.y * v.z - v.y * u.z,
+          u.z * v.x - v.z * u.x,
+          u.x * v.y - v.x * u.y
+     );
 }

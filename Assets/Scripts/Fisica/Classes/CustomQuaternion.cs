@@ -88,16 +88,17 @@ public class CustomQuaternion
         float rad = MathF.Acos(clamP) * 2.0f;
         return rad * (180.0f / MathF.PI);
     }
-    public Vec3 ToEuler()
+    public Vec3 ToEuler() => ToEuler(this);
+    public static Vec3 ToEuler(CustomQuaternion q)
     {
         //formula sacada de wikipedia: https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles#Quaternion_to_angles_(in_ZYX_sequence)_conversion
         return new Vec3(
             //pitch θ X
-            Mathf.Asin(2 * (w * x - y * z)),
+            Mathf.Asin(2 * (q.w * q.x - q.y * q.z)),
             //yaw ψ  Y
-            Mathf.Atan2(2 * (x * z + w * y), 1 - 2 * ((x * x) + (y * y))),
+            Mathf.Atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * ((q.x * q.x) + (q.y * q.y))),
             //roll ϕ  Z
-            Mathf.Atan2(2 * (x * y + w * z), 1 - 2 * ((x * x) + (z * z)))
+            Mathf.Atan2(2 * (q.x * q.y + q.w *q. z), 1 - 2 * ((q.x * q.x) + (q.z * q.z)))
          ); 
     }
     public CustomQuaternion FromEuler(Vec3 eulerAngles)
