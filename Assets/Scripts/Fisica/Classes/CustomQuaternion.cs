@@ -101,6 +101,7 @@ public class CustomQuaternion
             Mathf.Atan2(2 * (q.x * q.y + q.w *q. z), 1 - 2 * ((q.x * q.x) + (q.z * q.z)))
          ); 
     }
+
     public CustomQuaternion FromEuler(Vec3 eulerAngles)
     {
         //formula sacada de wikipedia: https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles#Angles_(in_ZYX_sequence)_to_quaternion_conversion
@@ -167,7 +168,6 @@ public class CustomQuaternion
         );
     }
 
-
     //Up Down
     public Vec3 upVector => GetUpVector(this);
     public static Vec3 GetUpVector(CustomQuaternion q)
@@ -189,5 +189,66 @@ public class CustomQuaternion
             -upVec.y,
             -upVec.z
         );
+    }
+
+
+    public static CustomQuaternion GetQuaternionFromMatrix(Vec3 x, Vec3 y, Vec3 z)
+    {
+        //https://www.euclideanspace.com/maths/geometry/rotations/conversions/matrixToQuaternion/
+        float m00 = x.x, m01 = y.x, m02 = z.x;
+        float m10 = x.y, m11 = y.y, m12 = z.y;
+        float m20 = x.z, m21 = y.z, m22 = z.z;
+        float trace = m00 + m11 + m22;
+        if (trace > 0)
+        {
+            float s = Mathf.Sqrt(trace + 1) * 2;
+            return new CustomQuaternion(0.25f * s, (m21 - m12) / s, (m02 - m20) / s, (m10 - m01) / s);
+        }
+        else if (m00 > m11 && m00 > m22)
+        {
+            float s = Mathf.Sqrt(1 + m00 - m11 - m22) * 2;
+            return new CustomQuaternion((m21 - m12) / s, 0.25f * s, (m01 + m10) / s, (m02 + m20) / s);
+        }
+        else if (m11 > m22)
+        {
+            float s = Mathf.Sqrt(1 + m11 - m00 - m22) * 2;
+            return new CustomQuaternion((m02 - m20) / s, (m01 + m10) / s, 0.25f * s, (m12 + m21) / s);
+        }
+        else
+        {
+            float s = Mathf.Sqrt(1 + m22 - m00 - m11) * 2;
+            return new CustomQuaternion((m10 - m01) / s, (m02 + m20) / s, (m12 + m21) / s, 0.25f * s);
+        }
+    }
+
+    public float[,] GetMatrixFromQuaternion() => GetMatrixFromQuaternion(this);
+    public static float[,] GetMatrixFromQuaternion(CustomQuaternion q)
+    {
+        //https://www.euclideanspace.com/maths/geometry/rotations/conversions/quaternionToMatrix/index.htm
+        float sqw = q.w * q.w;
+        float sqx = q.x * q.x;
+        float sqy = q.y * q.y;
+        float sqz = q.z * q.z;
+        float invs = 1 / (sqx + sqy + sqz + sqw);
+        float[,] matrix = new float[3,3];
+        matrix[0,0] = (sqx - sqy - sqz + sqw) * invs;
+        matrix[1,1] = (-sqx + sqy - sqz + sqw) * invs;
+        matrix[2,2] = (-sqx - sqy + sqz + sqw) * invs;
+
+        float tmp1 = q.x * q.y;
+        float tmp2 = q.z * q.w;
+        matrix[1,0] = 2.0f * (tmp1 + tmp2) * invs;
+        matrix[0,1] = 2.0f * (tmp1 - tmp2) * invs;
+
+        tmp1 = q.x * q.z;
+        tmp2 = q.y * q.w;
+        matrix[2,0] = 2.0f * (tmp1 - tmp2) * invs;
+        matrix[0,2] = 2.0f * (tmp1 + tmp2) * invs;
+        tmp1 = q.y * q.z;
+        tmp2 = q.x * q.w;
+        matrix[2,1] = 2.0f * (tmp1 + tmp2) * invs;
+        matrix[1,2] = 2.0f * (tmp1 - tmp2) * invs;
+
+        return matrix;
     }
 }

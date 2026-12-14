@@ -81,8 +81,6 @@ public class CustomTransform : MonoBehaviour
             -this.right.z
         );
     }
-
-
     //Up Down
     public Vec3 up => GetUpVector();
     Vec3 GetUpVector()
