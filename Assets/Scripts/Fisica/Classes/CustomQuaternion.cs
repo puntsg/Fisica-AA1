@@ -123,4 +123,71 @@ public class CustomQuaternion
             cx * cy * sz - sx * sy * cz
          );
     }
+    //Fwd, bwd
+    public Vec3 forward => GetForwardVector(this);
+    public static Vec3 GetForwardVector(CustomQuaternion q)
+    {
+        Vec3 eulerRot = q.ToEuler();
+        return new Vec3(
+            Mathf.Cos(eulerRot.x) * Mathf.Sin(eulerRot.y),
+            -Mathf.Sin(eulerRot.x),
+            Mathf.Cos(eulerRot.x) * Mathf.Cos(eulerRot.y)
+        );
+    }
+    public Vec3 backward => GetBackwardVector(this);
+    public static Vec3 GetBackwardVector(CustomQuaternion q)
+    {
+        Vec3 forwardVec = GetForwardVector(q);
+        return new Vec3(
+            -forwardVec.x,
+            -forwardVec.y,
+            -forwardVec.z
+        );
+    }
+
+    //Right/Left
+    public Vec3 right => GetRightVector(this);
+    public static Vec3 GetRightVector(CustomQuaternion q)
+    {
+        Vec3 eulerRot = q.ToEuler();
+        return new Vec3(
+            Mathf.Cos(eulerRot.y) * Mathf.Cos(eulerRot.z) + Mathf.Sin(eulerRot.y) * Mathf.Sin(eulerRot.x) * Mathf.Sin(eulerRot.z),
+            Mathf.Cos(eulerRot.x) * Mathf.Sin(eulerRot.z),
+            -Mathf.Sin(eulerRot.y) * Mathf.Cos(eulerRot.z) + Mathf.Cos(eulerRot.y) * Mathf.Sin(eulerRot.x) * Mathf.Sin(eulerRot.z)
+        );
+    }
+    public Vec3 left => GetLeftVector(this);
+    public static Vec3 GetLeftVector(CustomQuaternion q)
+    {
+        Vec3 rightVec = GetRightVector(q);
+        return new Vec3(
+            -rightVec.x,
+            -rightVec.y,
+            -rightVec.z
+        );
+    }
+
+
+    //Up Down
+    public Vec3 upVector => GetUpVector(this);
+    public static Vec3 GetUpVector(CustomQuaternion q)
+    {
+        Vec3 forwardVec = GetForwardVector(q);
+        Vec3 rightVec = GetRightVector(q);
+        return new Vec3(
+            forwardVec.y * rightVec.z - forwardVec.z * rightVec.y,
+            forwardVec.z * rightVec.x - forwardVec.x * rightVec.z,
+            forwardVec.x * rightVec.y - forwardVec.y * rightVec.x
+        );
+    }
+    public Vec3 down => GetDownVector(this);
+    public static Vec3 GetDownVector(CustomQuaternion q)
+    {
+        Vec3 upVec = GetUpVector(q);
+        return new Vec3(
+            -upVec.x,
+            -upVec.y,
+            -upVec.z
+        );
+    }
 }

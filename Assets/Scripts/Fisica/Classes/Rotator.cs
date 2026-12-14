@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using UnityEngine;
 
 public static class Rotator
@@ -79,6 +78,47 @@ public static class Rotator
         CustomQuaternion result = CustomQuaternion.Multiply(q, CustomQuaternion.Multiply(p_quat, inverse_q));
 
         return new Vector3(result.x, result.y, result.z);
+    }
+
+    //https://medium.com/@sofihasan.sh/understanding-the-lookat-function-a-powerful-tool-for-orienting-3d-objects-fac5bf8f0f7f
+    public static CustomQuaternion LookAt(GameObject looker, GameObject target) 
+    {
+        //Paso1
+        Vec3 lookerPos = Vec3.Convert(looker.transform.position);
+        Vec3 targetPos = Vec3.Convert(target.transform.position);
+        Vec3 forwardVector = targetPos - lookerPos;
+        //paso 2
+        Vec3 normalizedForwardVector = forwardVector.GetNormalizedVector();
+        //paso 3
+        Vec3 worldUp = Vec3.up;
+        Vec3 rightVector = worldUp.CrossProduct(normalizedForwardVector).GetNormalizedVector();
+        //Paso 4
+        Vec3 upVector = normalizedForwardVector.CrossProduct(rightVector);
+        //paso5
+        float m00 = rightVector.x, m01 = upVector.x, m02 = normalizedForwardVector.x;
+        float m10 = rightVector.y, m11 = upVector.y, m12 = normalizedForwardVector.y;
+        float m20 = rightVector.z, m21 = upVector.z, m22 = normalizedForwardVector.z;
+        float trace = m00 + m11 + m22;
+        if (trace > 0)
+        {
+            float s = Mathf.Sqrt(trace + 1) * 2;
+            return new CustomQuaternion(0.25f * s, (m21 - m12) / s, (m02 - m20) / s, (m10 - m01) / s);
+        }
+        else if (m00 > m11 && m00 > m22)
+        {
+            float s = Mathf.Sqrt(1 + m00 - m11 - m22) * 2;
+            return new CustomQuaternion((m21 - m12) / s, 0.25f * s, (m01 + m10) / s, (m02 + m20) / s);
+        }
+        else if (m11 > m22)
+        {
+            float s = Mathf.Sqrt(1 + m11 - m00 - m22) * 2;
+            return new CustomQuaternion((m02 - m20) / s, (m01 + m10) / s, 0.25f * s, (m12 + m21) / s);
+        }
+        else
+        {
+            float s = Mathf.Sqrt(1 + m22 - m00 - m11) * 2;
+            return new CustomQuaternion((m10 - m01) / s, (m02 + m20) / s, (m12 + m21) / s, 0.25f * s);
+        }
     }
 
 }

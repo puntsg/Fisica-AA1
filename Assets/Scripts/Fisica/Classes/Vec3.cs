@@ -96,4 +96,14 @@ public class Vec3
           u.z * v.x - v.z * u.x,
           u.x * v.y - v.x * u.y
      );
+
+    //https://es.onlinemschool.com/math/library/vector/angl/
+    public float GetVectorAngleDif(Vec3 v) => GetVectorAngleDif(this, v);
+    public static float GetVectorAngleDif(Vec3 u, Vec3 v)
+    {
+        float uv = ((u.x*v.x) + (u.y*v.y) + (u.z*v.z));
+        float umag  = Magnitude(u);
+        float vmag = Magnitude(v);
+        return uv/(umag*vmag);
+    }
 }
