@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
 public class Vec3
 {
@@ -40,6 +41,7 @@ public class Vec3
 
     public static Vec3 operator + (Vec3 a, Vec3 b) => new Vec3(a.x + b.x, a.y + b.y, a.z + b.z);
     public static Vec3 operator -(Vec3 a, Vec3 b) => new Vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+    public static Vec3 Scale(Vec3 a, Vec3 b) => a * b;
     public static Vec3 operator *(Vec3 a, Vec3 b) => new Vec3(a.x * b.x, a.y * b.y, a.z * b.z);
 
     public static Vec3 operator +(Vec3 a, float b) => new Vec3(a.x + b, a.y + b, a.z + b);

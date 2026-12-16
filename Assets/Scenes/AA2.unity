@@ -229,7 +229,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 4211189feaafd98409906bbe5bfb2522, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -527,7 +527,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7958201097349870435}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e90a2f872d81a84499fa7bdedb1a0dc4, type: 3}
   m_Name: 
@@ -893,7 +893,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 4211189feaafd98409906bbe5bfb2522, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1018,7 +1018,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 4211189feaafd98409906bbe5bfb2522, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1128,7 +1128,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 073b12ceec4ed734e9fd8edd07e2bc88, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2060,6 +2060,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6267987877206373072}
+  - component: {fileID: 6267987877206373073}
   m_Layer: 0
   m_Name: DocOc_Body:R_mech_armRoot
   m_TagString: Untagged
@@ -2357,6 +2358,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 543450653094129896}
+  - component: {fileID: 919132148551739988}
+  - component: {fileID: 919132148551739987}
   m_Layer: 0
   m_Name: DocOc
   m_TagString: Untagged
@@ -2364,6 +2367,43 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!135 &919132148551739987
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 919132148551739986}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.9
+  m_Center: {x: 0, y: 0, z: 0.75}
+--- !u!114 &919132148551739988
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 919132148551739986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf30521c30b0c864b93ff9da88990bd7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Spiderman: {fileID: 1212294274}
+  distanceToCatch: 1
+  topLeftTarget: {fileID: 1928212883}
+  topRightTarget: {fileID: 1189484167}
 --- !u!4 &942615003128749164
 Transform:
   m_ObjectHideFlags: 0
@@ -3489,7 +3529,7 @@ Transform:
   m_GameObject: {fileID: 2319966815703883701}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: -0, y: 0.355, z: 0.133}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4033,6 +4073,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4422734241192243328}
+  - component: {fileID: 4818693371550619027}
   m_Layer: 0
   m_Name: DocOc_Body:R_mech_legRoot
   m_TagString: Untagged
@@ -4040,6 +4081,38 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &4818693371550619027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4818693371550619026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdd3d007a396c604a89dcb326299027e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  joints:
+  - {fileID: 4422734241192243328}
+  - {fileID: 6099175829402659126}
+  - {fileID: 2571005762276886691}
+  - {fileID: 2318362975423547178}
+  - {fileID: 6051386668738373907}
+  - {fileID: 7600658579007479946}
+  - {fileID: 1017409874906941286}
+  - {fileID: 7149086390699832316}
+  - {fileID: 7447180733340212013}
+  - {fileID: 4627770568601142199}
+  target: {fileID: 118340418}
+  alpha: 0.1
+  tolerance: 0.0001
+  costFunction: 0
+  beta1: 0.9
+  beta2: 0.999
+  epsilon: 0.00000001
+  t: 1
+  ls: []
 --- !u!4 &4869866956660799876
 Transform:
   m_ObjectHideFlags: 0
@@ -4745,6 +4818,38 @@ Transform:
   - {fileID: 7657529348068693806}
   m_Father: {fileID: 2697337548085847932}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6267987877206373073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 414160082950977208}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdd3d007a396c604a89dcb326299027e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  joints:
+  - {fileID: 6267987877206373072}
+  - {fileID: 7657529348068693806}
+  - {fileID: 4545489008491104322}
+  - {fileID: 2992932135575597594}
+  - {fileID: 5844402979357785899}
+  - {fileID: 7196580717537594898}
+  - {fileID: 1317679636808082935}
+  - {fileID: 9119703812015229676}
+  - {fileID: 1066571175842447652}
+  - {fileID: 33076235430693330}
+  target: {fileID: 1189484168}
+  alpha: 0.1
+  tolerance: 0.0001
+  costFunction: 0
+  beta1: 0.9
+  beta2: 0.999
+  epsilon: 0.00000001
+  t: 1
+  ls: []
 --- !u!4 &6274604326353204338
 Transform:
   m_ObjectHideFlags: 0
@@ -5218,6 +5323,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2632545878948416003}
+  - component: {fileID: 7247687562404632949}
   m_Layer: 0
   m_Name: DocOc_Body:L_mech_legRoot
   m_TagString: Untagged
@@ -5225,6 +5331,38 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7247687562404632949
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7247687562404632948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdd3d007a396c604a89dcb326299027e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  joints:
+  - {fileID: 2632545878948416003}
+  - {fileID: 4094449636878160929}
+  - {fileID: 5176807140910985868}
+  - {fileID: 2413693708517990060}
+  - {fileID: 6274604326353204338}
+  - {fileID: 4193776914911673109}
+  - {fileID: 3979142511106020431}
+  - {fileID: 1113605336448256383}
+  - {fileID: 4781411024284107113}
+  - {fileID: 6962963955832971234}
+  target: {fileID: 1520748245}
+  alpha: 0.1
+  tolerance: 0.0001
+  costFunction: 0
+  beta1: 0.9
+  beta2: 0.999
+  epsilon: 0.00000001
+  t: 1
+  ls: []
 --- !u!1 &7265869494377624982
 GameObject:
   m_ObjectHideFlags: 0
@@ -6039,6 +6177,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 942615003128749164}
+  - component: {fileID: 8899902882656807591}
   m_Layer: 0
   m_Name: DocOc_Body:L_mech_armRoot
   m_TagString: Untagged
@@ -6046,6 +6185,38 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8899902882656807591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8899902882656807590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdd3d007a396c604a89dcb326299027e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  joints:
+  - {fileID: 942615003128749164}
+  - {fileID: 1988600848109461219}
+  - {fileID: 4869866956660799876}
+  - {fileID: 4436343447033625185}
+  - {fileID: 1909239342848397230}
+  - {fileID: 5575740603760565944}
+  - {fileID: 6945339779228827660}
+  - {fileID: 1208117732901593923}
+  - {fileID: 8088325996761163504}
+  - {fileID: 5601063492859426809}
+  target: {fileID: 1928212884}
+  alpha: 0.1
+  tolerance: 0.0001
+  costFunction: 0
+  beta1: 0.9
+  beta2: 0.999
+  epsilon: 0.00000001
+  t: 1
+  ls: []
 --- !u!4 &9119703812015229676
 Transform:
   m_ObjectHideFlags: 0
