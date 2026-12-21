@@ -59,7 +59,21 @@ public class Spidey : MonoBehaviour
     [SerializeField] bool lookAtOtto = false;
     public float turnSpeed = 8f;
 
+    [Header("Animaciones (nombres de los estados del Animator)")]
+    [SerializeField] Animator animator;
+    public string animIdle = "Idle";
+    public string animWalk = "Walk";
+    public string animRun = "Run";
+    public string animJump = "Jump";
+    public string animJumpDown = "JumpDown";
+    public string animSwing = "Swing";
+    public string animFall = "Land";
+    public float runSpeedThreshold = 4f;
+    public float animBlendTime = 0.2f;
+    public float locomotionAnimSpeed = 1f;
+
     State state;
+    string currentAnim;
     int currentIndex = -1;
     float timer;
     Vector3 velocity;
@@ -84,6 +98,10 @@ public class Spidey : MonoBehaviour
     {
         groundY = transform.position.y;
         faceDir = transform.forward;
+
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+        if (animator != null) animator.applyRootMotion = false;
+
         NextWaypoint();
     }
 
@@ -101,6 +119,7 @@ public class Spidey : MonoBehaviour
             case State.Falling: UpdateFalling(dt); break;
         }
 
+        UpdateAnimation();
         UpdateRotation(dt);
     }
 
@@ -405,6 +424,45 @@ public class Spidey : MonoBehaviour
             return;
         }
         transform.position = pos;
+    }
+
+    void UpdateAnimation()
+    {
+        if (animator == null) return;
+
+        string locomotion = walkSpeed >= runSpeedThreshold ? animRun : animWalk;
+        string target;
+        switch (state)
+        {
+            case State.Walking:
+                target = locomotion;
+                break;
+            case State.Hopping:
+                target = string.IsNullOrEmpty(animJump) ? locomotion : animJump;
+                break;
+            case State.Jumping:
+                bool descending = arcV0.y - gravity * timer < 0f;
+                target = descending && !string.IsNullOrEmpty(animJumpDown) ? animJumpDown : animJump;
+                break;
+            case State.Rising:
+            case State.Swinging:
+                target = animSwing;
+                break;
+            case State.Falling:
+                target = animFall;
+                break;
+            default:
+                target = animIdle;
+                break;
+        }
+
+        if (string.IsNullOrEmpty(target)) target = animIdle;
+
+        animator.speed = state == State.Walking ? locomotionAnimSpeed : 1f;
+
+        if (target == currentAnim) return;
+        currentAnim = target;
+        animator.CrossFadeInFixedTime(target, animBlendTime);
     }
 
     void UpdateRotation(float dt)
