@@ -192,7 +192,7 @@ public class Spidey : MonoBehaviour
         Vector3 dir = toTarget / dist;
         faceDir = dir;
         float step = Mathf.Min(walkSpeed * dt, dist);
-
+        animator.SetFloat("speed",step * 10);
         if (obstacleLayers.value != 0)
         {
             Vector3 origin = pos + Vector3.up * probeHeight;
@@ -430,7 +430,8 @@ public class Spidey : MonoBehaviour
     {
         if (animator == null) return;
 
-        string locomotion = walkSpeed >= runSpeedThreshold ? animRun : animWalk;
+        //string locomotion = walkSpeed >= runSpeedThreshold ? animRun : animWalk;
+        string locomotion = "IdleWalkRun";
         string target;
         switch (state)
         {
@@ -452,11 +453,12 @@ public class Spidey : MonoBehaviour
                 target = animFall;
                 break;
             default:
-                target = animIdle;
+                //target = animIdle;
+                target = "IdleWalkRun";
                 break;
         }
 
-        if (string.IsNullOrEmpty(target)) target = animIdle;
+        //if (string.IsNullOrEmpty(target)) target = animIdle;
 
         animator.speed = state == State.Walking ? locomotionAnimSpeed : 1f;
 

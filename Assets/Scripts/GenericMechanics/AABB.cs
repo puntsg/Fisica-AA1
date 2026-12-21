@@ -11,7 +11,28 @@ public class AABB : MonoBehaviour
 
     public bool debugAABB;
     public float sphereRadius;
+    public Vector3 offset;
     public Vector3 boxSize;
+    public bool isStatic;
+    public Vec3 center => GetCenter();
+    Vec3 GetCenter()
+    {
+        return Vec3.Convert(transform.position) + GetRotatedCollission(Vec3.Convert(offset));
+    }
+    Vec3 GetRotatedCollission(Vec3 v)
+    {
+        return Rotator.QuaternionRot(v, CustomQuaternion.Convert(transform.rotation));
+    }
+    Vec3 GetWorldCenter()
+    {
+        Vec3 x = GetRotatedCollission(new Vec3(boxSize.x / 2.0f, 0, 0));
+        Vec3 y = GetRotatedCollission(new Vec3(0, boxSize.y / 2.0f, 0));
+        Vec3 z = GetRotatedCollission(new Vec3(0, 0, boxSize.z / 2.0f));
+        return new Vec3(
+            Mathf.Abs(x.x) + Mathf.Abs(y.x) + Mathf.Abs(z.x),
+            Mathf.Abs(x.y) + Mathf.Abs(y.y) + Mathf.Abs(z.y),
+            Mathf.Abs(x.z) + Mathf.Abs(y.z) + Mathf.Abs(z.z));
+    }
 
     public bool collisionEnabled, triggered;
 
@@ -24,7 +45,7 @@ public class AABB : MonoBehaviour
         if (CollisionManager.instance != null) 
             CollisionManager.instance.colliders.Remove(this); 
     }
-
+    
     public bool CollidesWith(AABB other)
     {
         if (collisionShape == ECollisionShape.SPHERE && other.collisionShape == ECollisionShape.SPHERE)
@@ -39,9 +60,9 @@ public class AABB : MonoBehaviour
     bool SphereVsSphere(AABB other)
     {
         //Colision esfera-esfera : Choque = distancia entre centros < radio1 + radio2
-        float dx = other.transform.position.x - transform.position.x;
-        float dy = other.transform.position.y - transform.position.y;
-        float dz = other.transform.position.z - transform.position.z;
+        float dx = other.center.x - center.x;
+        float dy = other.center.y - center.y;
+        float dz = other.center.z - center.z;
         float distance = Mathf.Sqrt(dx * dx + dy * dy + dz * dz);
         float radius = sphereRadius + other.sphereRadius;
         return (distance < radius);
@@ -50,10 +71,10 @@ public class AABB : MonoBehaviour
     bool BoxVsBox(AABB other)
     {
         //Colision caja-caja (AABB) : solapamiento min y max en los 3 ejes
-        Vector3 aMin = transform.position - boxSize / 2.0f;
-        Vector3 aMax = transform.position + boxSize / 2.0f;
-        Vector3 bMin = other.transform.position - other.boxSize / 2.0f;
-        Vector3 bMax = other.transform.position + other.boxSize / 2.0f;
+        Vec3 aMin = center - GetWorldCenter();
+        Vec3 aMax = center + GetWorldCenter();
+        Vec3 bMin = other.center - other.GetWorldCenter();
+        Vec3 bMax = other.center + other.GetWorldCenter();
 
         if (aMin.x > bMax.x)
             return false;
@@ -72,28 +93,29 @@ public class AABB : MonoBehaviour
 
     bool SphereVsBox(AABB box)
     {
-        Vector3 normal;
+        Vec3 normal;
         float penetration;
         return SphereBoxCollision(box, out normal, out penetration);
     }
 
-    public bool SphereBoxCollision(AABB box, out Vector3 normal, out float penetration)
+    public bool SphereBoxCollision(AABB box, out Vec3 normal, out float penetration)
     {
-        Matrix4x4 m = Matrix4x4.TRS(box.transform.position, box.transform.rotation, Vector3.one);
-        Vector3 local = m.inverse.MultiplyPoint3x4(transform.position);
+        Matrix4x4 m = Matrix4x4.TRS(Vec3.Convert(box.center), box.transform.rotation, Vector3.one);
+        Vec3 local = Vec3.Convert(m.inverse.MultiplyPoint3x4(Vec3.Convert(center)));
 
-        Vector3 half = box.boxSize / 2.0f;
-        Vector3 clamped = local;
+        Vec3 half = Vec3.Convert(box.boxSize) / 2.0f;
+        Vec3 clamped = local;
         clamped.x = Mathf.Clamp(local.x, -half.x, half.x);
         clamped.y = Mathf.Clamp(local.y, -half.y, half.y);
         clamped.z = Mathf.Clamp(local.z, -half.z, half.z);
 
         //Colision esfera-caja (OBB) :  distancia < radio = colision
-        Vector3 closest = m.MultiplyPoint3x4(clamped);
-        Vector3 diff = transform.position - closest;
-        float distance = diff.magnitude;
+        Vec3 closest = Vec3.Convert(m.MultiplyPoint3x4(Vec3.Convert(clamped)));
+        Vec3 diff = center - closest;
+        float distance = diff.GetMagnitude();
 
-        normal = box.transform.up;
+        //normal = box.transform.up;
+        normal = CustomQuaternion.GetUpVector(CustomQuaternion.Convert(box.transform.rotation));
         penetration = 0f;
         if (distance >= sphereRadius) 
             return false;
@@ -105,42 +127,42 @@ public class AABB : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        Gizmos.matrix = Matrix4x4.TRS(transform.position, transform.rotation, Vector3.one);
+        Gizmos.matrix = Matrix4x4.TRS(Vec3.Convert(center), transform.rotation, Vector3.one);
         if (collisionShape == ECollisionShape.SPHERE)
             Gizmos.DrawWireSphere(Vector3.zero, sphereRadius);
         else
-            DrawCube(Vector3.zero, boxSize);
+            DrawCube(Vec3.zero, Vec3.Convert(boxSize));
         Gizmos.matrix = Matrix4x4.identity;
     }
 
-    void DrawCube(Vector3 center, Vector3 dimensions)
+    void DrawCube(Vec3 center, Vec3 dimensions)
     {
-        Vector3[] corners = new Vector3[8]
+        Vec3[] corners = new Vec3[8]
         {
-            center + new Vector3(-0.5f * dimensions.x, -0.5f * dimensions.y, -0.5f * dimensions.z),
-            center + new Vector3( 0.5f * dimensions.x, -0.5f * dimensions.y, -0.5f * dimensions.z),
-            center + new Vector3( 0.5f * dimensions.x,  0.5f * dimensions.y, -0.5f * dimensions.z),
-            center + new Vector3(-0.5f * dimensions.x,  0.5f * dimensions.y, -0.5f * dimensions.z),
-            center + new Vector3(-0.5f * dimensions.x, -0.5f * dimensions.y,  0.5f * dimensions.z),
-            center + new Vector3( 0.5f * dimensions.x, -0.5f * dimensions.y,  0.5f * dimensions.z),
-            center + new Vector3( 0.5f * dimensions.x,  0.5f * dimensions.y,  0.5f * dimensions.z),
-            center + new Vector3(-0.5f * dimensions.x,  0.5f * dimensions.y,  0.5f * dimensions.z),
+            center + new Vec3(-0.5f * dimensions.x, -0.5f * dimensions.y, -0.5f * dimensions.z),
+            center + new Vec3( 0.5f * dimensions.x, -0.5f * dimensions.y, -0.5f * dimensions.z),
+            center + new Vec3( 0.5f * dimensions.x,  0.5f * dimensions.y, -0.5f * dimensions.z),
+            center + new Vec3(-0.5f * dimensions.x,  0.5f * dimensions.y, -0.5f * dimensions.z),
+            center + new Vec3(-0.5f * dimensions.x, -0.5f * dimensions.y,  0.5f * dimensions.z),
+            center + new Vec3( 0.5f * dimensions.x, -0.5f * dimensions.y,  0.5f * dimensions.z),
+            center + new Vec3( 0.5f * dimensions.x,  0.5f * dimensions.y,  0.5f * dimensions.z),
+            center + new Vec3(-0.5f * dimensions.x,  0.5f * dimensions.y,  0.5f * dimensions.z),
         };
 
         // back face
-        Gizmos.DrawLine(corners[0], corners[1]);
-        Gizmos.DrawLine(corners[1], corners[2]);
-        Gizmos.DrawLine(corners[2], corners[3]);
-        Gizmos.DrawLine(corners[3], corners[0]);
+        Gizmos.DrawLine(Vec3.Convert(corners[0]), Vec3.Convert(corners[1]));
+        Gizmos.DrawLine(Vec3.Convert(corners[1]), Vec3.Convert(corners[2]));
+        Gizmos.DrawLine(Vec3.Convert(corners[2]), Vec3.Convert(corners[3]));
+        Gizmos.DrawLine(Vec3.Convert(corners[3]), Vec3.Convert(corners[0]));
         // front face
-        Gizmos.DrawLine(corners[4], corners[5]);
-        Gizmos.DrawLine(corners[5], corners[6]);
-        Gizmos.DrawLine(corners[6], corners[7]);
-        Gizmos.DrawLine(corners[7], corners[4]);
+        Gizmos.DrawLine(Vec3.Convert(corners[4]), Vec3.Convert(corners[5]));
+        Gizmos.DrawLine(Vec3.Convert(corners[5]), Vec3.Convert(corners[6]));
+        Gizmos.DrawLine(Vec3.Convert(corners[6]), Vec3.Convert(corners[7]));
+        Gizmos.DrawLine(Vec3.Convert(corners[7]), Vec3.Convert(corners[4]));
         // connecting edges
-        Gizmos.DrawLine(corners[0], corners[4]);
-        Gizmos.DrawLine(corners[1], corners[5]);
-        Gizmos.DrawLine(corners[2], corners[6]);
-        Gizmos.DrawLine(corners[3], corners[7]);
+        Gizmos.DrawLine(Vec3.Convert(corners[0]), Vec3.Convert(corners[4]));
+        Gizmos.DrawLine(Vec3.Convert(corners[1]), Vec3.Convert(corners[5]));
+        Gizmos.DrawLine(Vec3.Convert(corners[2]), Vec3.Convert(corners[6]));
+        Gizmos.DrawLine(Vec3.Convert(corners[3]), Vec3.Convert(corners[7]));
     }
 }

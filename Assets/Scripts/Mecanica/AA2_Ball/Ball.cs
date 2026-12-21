@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Ball : MonoBehaviour
 {
-    public Dragger dragger;
+    /*public Dragger dragger;
     Body body;
 
     void Start()
@@ -35,5 +35,5 @@ public class Ball : MonoBehaviour
         Vector3 direction = right * dragValue.x + forward * dragValue.y;
         //Segunda ley de Newton : Fuerza = masa * aceleracion --> aceleracion = Fuerza / masa 
         body.targetvelocity = direction * AA2Params.instance.initialForce / body.mass;
-    }
+    }*/
 }
