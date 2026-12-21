@@ -25,6 +25,9 @@ public class Otto : MonoBehaviour
     int stepping = -1; //Si es -1 es que no hay ninguna pata en el aire, si es 0 es la izquierda y viceversa
     float stepProgress;
 
+    [Header("Arms")]
+    [SerializeField] float reachDistance = 1f;
+    [SerializeField] float armSpeed = 8f;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -41,21 +44,43 @@ public class Otto : MonoBehaviour
 
     private void Update()
     {
-        if (Vec3.Distance(Vec3.Convert(this.transform.position), Vec3.Convert(Spiderman.transform.position)) <= distanceToCatch)
-        {
-            topLeftTarget.transform.position = Spiderman.transform.position;
-            topRightTarget.transform.position = Spiderman.transform.position;
-            isCatching = true;
-        }
-        else if (isCatching)
-        {
-            topRightTarget.transform.localPosition = Vec3.Convert(originalTopRightPos);
-            topLeftTarget.transform.localPosition = Vec3.Convert(originalTopLeftPos);
-            isCatching = false;
-        }
+        //if (Vec3.Distance(Vec3.Convert(this.transform.position), Vec3.Convert(Spiderman.transform.position)) <= distanceToCatch)
+        //{
+        //    topLeftTarget.transform.position = Spiderman.transform.position;
+        //    topRightTarget.transform.position = Spiderman.transform.position;
+        //    isCatching = true;
+        //}
+        //else if (isCatching)
+        //{
+        //    topRightTarget.transform.localPosition = Vec3.Convert(originalTopRightPos);
+        //    topLeftTarget.transform.localPosition = Vec3.Convert(originalTopLeftPos);
+        //    isCatching = false;
+        //}
 
         Vec3 dir = Move();
         UpdateLegs(dir);
+        MoveArm(topLeftTarget.transform, originalTopLeftPos, 0);
+        MoveArm(topRightTarget.transform, originalTopRightPos, 1);
+    }
+
+    void MoveArm(Transform arm, Vec3 originPos, int mouseButton)
+    {
+        Vec3 currentPosition = Vec3.Convert(arm.position);
+        //Lo pongo en la posición Idle
+        arm.localPosition = Vec3.Convert(originPos);
+        Vec3 finalPosition = Vec3.Convert(arm.position);
+
+        Vec3 spidermanPos = Vec3.Convert(Spiderman.transform.position);
+
+        if (Vec3.Distance(Vec3.Convert(transform.position), spidermanPos) <= distanceToCatch)
+            finalPosition = spidermanPos;
+        else if (Input.GetMouseButton(mouseButton))
+            finalPosition = finalPosition + Vec3.backward * reachDistance;
+
+        float armBlend = armSpeed * Time.deltaTime;
+        if (armBlend > 1f) armBlend = 1f;
+        //Lerp
+        arm.position = Vec3.Convert(currentPosition + (finalPosition - currentPosition) * armBlend);
     }
 
     Vec3 Move()
