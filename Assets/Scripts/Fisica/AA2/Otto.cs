@@ -30,6 +30,8 @@ public class Otto : MonoBehaviour
     [Header("Arms")]
     [SerializeField] float reachDistance = 1f;
     [SerializeField] float armSpeed = 8f;
+    [SerializeField] AABB leftHand;
+    [SerializeField] AABB rightHand;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -68,6 +70,8 @@ public class Otto : MonoBehaviour
         UpdateLegs(dir);
         MoveArm(topLeftTarget.transform, originalTopLeftPos, 0);
         MoveArm(topRightTarget.transform, originalTopRightPos, 1);
+        if (leftHand.collidedObjects.Contains(Spiderman) || rightHand.collidedObjects.Contains(Spiderman))
+            AA2Menu.instance.EnterButton();
     }
     void Rotate()
     {
