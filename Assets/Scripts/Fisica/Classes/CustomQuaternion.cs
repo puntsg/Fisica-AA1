@@ -117,9 +117,9 @@ public class CustomQuaternion
             //Magnitude W
             cx * cy * cz + sx * sy * sz,
             //pitch θ X
-            sx * cy * cz - cx * sy * sz,
+            sx * cy * cz + cx * sy * sz,
             //yaw ψ  Y
-            cx * sy * cz + sx * cy * sz,
+            cx * sy * cz - sx * cy * sz,
             //roll ϕ  Z
             cx * cy * sz - sx * sy * cz
          );

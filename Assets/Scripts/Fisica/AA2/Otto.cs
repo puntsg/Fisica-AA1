@@ -3,6 +3,8 @@ using UnityEngine;
 public class Otto : MonoBehaviour
 {
     [SerializeField] GameObject Spiderman;
+    [SerializeField] GameObject Camera;
+    float cameraAngle = -90f;
     [SerializeField] float distanceToCatch;
 
     [SerializeField] GameObject topLeftTarget;
@@ -40,6 +42,10 @@ public class Otto : MonoBehaviour
             planted[i] = Vec3.Convert(feet[i].position);
             offsets[i] = planted[i] - Vec3.Convert(transform.position);
         }
+
+        //Esto es para que el retón no escape de la pantalla, ni caso
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     private void Update()
@@ -65,7 +71,17 @@ public class Otto : MonoBehaviour
     void Rotate()
     {
         Vector2 mouseInput = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
-        //transform.rotation = CustomQuaternion.Convert(CustomQuaternion.FromEuler(new Vec3(transform.rotation.x, transform.rotation.y + (mouseInput.y * 90 * Time.deltaTime), transform.rotation.z)));
+        float angle = mouseInput.x * Time.deltaTime;
+        CustomQuaternion turn = CustomQuaternion.FromEuler(Vec3.up * angle);
+        transform.rotation = CustomQuaternion.Convert(CustomQuaternion.Multiply(turn, CustomQuaternion.Convert(transform.rotation)));
+
+        //Rotación de la camara
+        cameraAngle += mouseInput.y * 2f;
+        if (cameraAngle < -125f)
+            cameraAngle = -125f;
+        else if (cameraAngle > -65f)
+            cameraAngle = -65f;
+        Camera.transform.localRotation = CustomQuaternion.Convert(CustomQuaternion.FromEuler(new Vec3(cameraAngle, 0, 180) * Mathf.PI / 180f));
     }
     void MoveArm(Transform arm, Vec3 originPos, int mouseButton)
     {
@@ -79,7 +95,8 @@ public class Otto : MonoBehaviour
         if (Vec3.Distance(Vec3.Convert(transform.position), spidermanPos) <= distanceToCatch)
             finalPosition = spidermanPos;
         else if (Input.GetMouseButton(mouseButton))
-            finalPosition = finalPosition + Vec3.backward * reachDistance;
+            finalPosition = finalPosition + CustomQuaternion.Convert(transform.rotation).up * reachDistance;
+            //finalPosition = finalPosition + Vec3.backward * reachDistance;
 
         float armBlend = armSpeed * Time.deltaTime;
         if (armBlend > 1f) armBlend = 1f;
