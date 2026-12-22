@@ -97,7 +97,41 @@ public class AABB : MonoBehaviour
         float penetration;
         return SphereBoxCollision(box, out normal, out penetration);
     }
+    public bool BoxBoxCollision(AABB box, out Vec3 normal, out float penetration)
+    {
+        Vec3 diff = center - box.center;
+        Vec3 half = GetWorldCenter() + box.GetWorldCenter();
 
+        float x = half.x - Mathf.Abs(diff.x);
+        float y = half.y - Mathf.Abs(diff.y);
+        float z = half.z - Mathf.Abs(diff.z);
+
+        penetration = Mathf.Min(x, y, z);
+
+        if (penetration == x)
+        {
+            if(diff.x > 0)
+                normal = Vec3.right;
+            else
+                normal = Vec3.left;
+        }
+        else if (penetration == y)
+        {
+            if (diff.y > 0)
+                normal = Vec3.up;
+            else
+                normal = Vec3.down;
+        }
+        else {
+            if (diff.z > 0)
+                normal = Vec3.forward;
+            else
+                normal = Vec3.backward;
+        }
+            
+
+        return penetration > 0f;
+    }
     public bool SphereBoxCollision(AABB box, out Vec3 normal, out float penetration)
     {
         Matrix4x4 m = Matrix4x4.TRS(Vec3.Convert(box.center), box.transform.rotation, Vector3.one);

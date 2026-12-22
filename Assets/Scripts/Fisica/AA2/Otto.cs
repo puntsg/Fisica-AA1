@@ -56,13 +56,17 @@ public class Otto : MonoBehaviour
         //    topLeftTarget.transform.localPosition = Vec3.Convert(originalTopLeftPos);
         //    isCatching = false;
         //}
-
+        Rotate();
         Vec3 dir = Move();
         UpdateLegs(dir);
         MoveArm(topLeftTarget.transform, originalTopLeftPos, 0);
         MoveArm(topRightTarget.transform, originalTopRightPos, 1);
     }
-
+    void Rotate()
+    {
+        Vector2 mouseInput = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
+        //transform.rotation = CustomQuaternion.Convert(CustomQuaternion.FromEuler(new Vec3(transform.rotation.x, transform.rotation.y + (mouseInput.y * 90 * Time.deltaTime), transform.rotation.z)));
+    }
     void MoveArm(Transform arm, Vec3 originPos, int mouseButton)
     {
         Vec3 currentPosition = Vec3.Convert(arm.position);
@@ -86,13 +90,17 @@ public class Otto : MonoBehaviour
     Vec3 Move()
     {
         Vec3 dir = Vec3.zero;
-        if (Input.GetKey(KeyCode.W)) dir = dir + Vec3.backward;
-        if (Input.GetKey(KeyCode.S)) dir = dir + Vec3.forward;
-        if (Input.GetKey(KeyCode.D)) dir = dir + Vec3.left;
-        if (Input.GetKey(KeyCode.A)) dir = dir + Vec3.right;
+        if (Input.GetKey(KeyCode.W)) 
+            dir = dir + CustomQuaternion.Convert(this.transform.rotation).up;
+        if (Input.GetKey(KeyCode.S)) 
+            dir = dir + CustomQuaternion.Convert(this.transform.rotation).down;
+        if (Input.GetKey(KeyCode.D)) 
+            dir = dir + CustomQuaternion.Convert(this.transform.rotation).left ;
+        if (Input.GetKey(KeyCode.A)) 
+            dir = dir + CustomQuaternion.Convert(this.transform.rotation).right;
         dir.Normalize();
-
         transform.position = Vec3.Convert(Vec3.Convert(transform.position) + dir * (moveSpeed * Time.deltaTime));
+        CollisionManager.instance.ResolveBoxCollision(this.GetComponent<AABB>());
         return dir;
     }
 

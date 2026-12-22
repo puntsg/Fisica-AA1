@@ -37,7 +37,16 @@ public class CollisionManager : MonoBehaviour
             }
         }
     }
-
+    public void ResolveBoxCollision(AABB box)
+    {
+        for (int i = 0; i < colliders.Count; i++)
+        {
+            Vec3 normal;
+            float penetration;
+            if (colliders[i].isStatic && box.BoxBoxCollision(colliders[i], out normal, out penetration))
+                box.transform.position = Vec3.Convert(Vec3.Convert(box.transform.position) + normal * penetration);
+        }
+    }
     void ResolveCollision(AABB a, AABB b)
     {
         AABB sphere = null;

@@ -102,7 +102,7 @@ public class CustomQuaternion
          ); 
     }
 
-    public CustomQuaternion FromEuler(Vec3 eulerAngles)
+    public static CustomQuaternion FromEuler(Vec3 eulerAngles)
     {
         //formula sacada de wikipedia: https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles#Angles_(in_ZYX_sequence)_to_quaternion_conversion
         float cx = Mathf.Cos(eulerAngles.x / 2);
@@ -128,6 +128,12 @@ public class CustomQuaternion
     public Vec3 forward => GetForwardVector(this);
     public static Vec3 GetForwardVector(CustomQuaternion q)
     {
+
+        //Corrección IA para evitar Grimbal y NaN
+        if (Mathf.Abs(2 * (q.w * q.x - q.y * q.z)) > 0.9999f)
+            return Rotator.QuaternionRot(Vec3.forward, q);
+
+        //esto ya es codigo basado en la web
         Vec3 eulerRot = q.ToEuler();
         return new Vec3(
             Mathf.Cos(eulerRot.x) * Mathf.Sin(eulerRot.y),
@@ -150,6 +156,11 @@ public class CustomQuaternion
     public Vec3 right => GetRightVector(this);
     public static Vec3 GetRightVector(CustomQuaternion q)
     {
+        //Corrección IA para evitar Grimbal y NaN
+        if (Mathf.Abs(2 * (q.w * q.x - q.y * q.z)) > 0.9999f)
+            return Rotator.QuaternionRot(Vec3.right, q);
+
+        //esto ya es codigo basado en la web
         Vec3 eulerRot = q.ToEuler();
         return new Vec3(
             Mathf.Cos(eulerRot.y) * Mathf.Cos(eulerRot.z) + Mathf.Sin(eulerRot.y) * Mathf.Sin(eulerRot.x) * Mathf.Sin(eulerRot.z),
@@ -169,7 +180,7 @@ public class CustomQuaternion
     }
 
     //Up Down
-    public Vec3 upVector => GetUpVector(this);
+    public Vec3 up => GetUpVector(this);
     public static Vec3 GetUpVector(CustomQuaternion q)
     {
         Vec3 forwardVec = GetForwardVector(q);
