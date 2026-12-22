@@ -40,7 +40,8 @@ public class Otto : MonoBehaviour
         for (int i = 0; i < 2; i++)
         {
             planted[i] = Vec3.Convert(feet[i].position);
-            offsets[i] = planted[i] - Vec3.Convert(transform.position);
+            //offsets[i] = planted[i] - Vec3.Convert(transform.position);
+            offsets[i] = Vec3.Convert(feet[i].localPosition);
         }
 
         //Esto es para que el retón no escape de la pantalla, ni caso
@@ -124,12 +125,15 @@ public class Otto : MonoBehaviour
     void UpdateLegs(Vec3 dir)
     {
         Vec3 body = Vec3.Convert(transform.position);
+        CustomQuaternion rotation = CustomQuaternion.Convert(transform.rotation);
 
         if (stepping == -1)
         {
             //Compruevo si alguna pata esta muy lejos de su posición idle nueva, si esta muy lejos la muevo hacia esa posición
-            float left = Vec3.Distance(planted[0], body + offsets[0]);
-            float right = Vec3.Distance(planted[1], body + offsets[1]);
+            //float left = Vec3.Distance(planted[0], body + offsets[0]);
+            //float right = Vec3.Distance(planted[1], body + offsets[1]);
+            float left = Vec3.Distance(planted[0], body + Rotator.QuaternionRot(offsets[0], rotation));
+            float right = Vec3.Distance(planted[1], body + Rotator.QuaternionRot(offsets[1], rotation));
             float threshold = dir.GetMagnitude() > 0f ? stepDistance : 0.02f;
 
             if (left > threshold || right > threshold)
@@ -144,7 +148,8 @@ public class Otto : MonoBehaviour
             stepProgress += Time.deltaTime / stepDuration;
             if (stepProgress > 1f) stepProgress = 1f;
 
-            Vec3 end = body + offsets[stepping] + dir * stepDistance;
+            //Vec3 end = body + offsets[stepping] + dir * stepDistance;
+            Vec3 end = body + Rotator.QuaternionRot(offsets[stepping], rotation) + dir * stepDistance;
             //Lerp
             planted[stepping] = stepStart + (end - stepStart) * stepProgress;
         }
