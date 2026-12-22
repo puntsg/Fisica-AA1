@@ -22,18 +22,31 @@ public class CollisionManager : MonoBehaviour
             {
                 AABB a = colliders[i];
                 AABB b = colliders[j];
-                if (a.CollidesWith(b))
+
+                if (a.isStatic == false || b.isStatic == false)
                 {
-                    a.collidedObjects.Add(b.gameObject);
-                    b.collidedObjects.Add(a.gameObject);
-                    a.triggered = true;
-                    b.triggered = true;
-                    ResolveCollision(a, b);
+                    if (a.CollidesWith(b))
+                    {
+                        a.collidedObjects.Add(b.gameObject);
+                        b.collidedObjects.Add(a.gameObject);
+                        a.triggered = true;
+                        b.triggered = true;
+                        ResolveCollision(a, b);
+                    }
                 }
             }
         }
     }
-
+    public void ResolveBoxCollision(AABB box)
+    {
+        for (int i = 0; i < colliders.Count; i++)
+        {
+            Vec3 normal;
+            float penetration;
+            if (colliders[i].isStatic && box.BoxBoxCollision(colliders[i], out normal, out penetration))
+                box.transform.position = Vec3.Convert(Vec3.Convert(box.transform.position) + normal * penetration);
+        }
+    }
     void ResolveCollision(AABB a, AABB b)
     {
         AABB sphere = null;
@@ -53,18 +66,18 @@ public class CollisionManager : MonoBehaviour
 
         if (sphere.TryGetComponent(out Body body))
         {
-            Vector3 normal;
+            Vec3 normal;
             float penetration;
             if (sphere.SphereBoxCollision(box, out normal, out penetration))
             {
                 body.targetposition += normal * penetration;
-                body.transform.position = body.targetposition;
+                body.transform.position = Vec3.Convert(body.targetposition);
 
-                float vn = Vector3.Dot(body.targetvelocity, normal);
+                float vn = Vec3.DotProduct(body.targetvelocity, normal);
                 if (vn < 0f)
                 {
-                    Vector3 vNormal = vn * normal;
-                    Vector3 vTangent = body.targetvelocity - vNormal;
+                    Vec3 vNormal = vn * normal;
+                    Vec3 vTangent = body.targetvelocity - vNormal;
 
                     float restitution = 0f;
                     float friction = 0f;

@@ -23,7 +23,7 @@ public class PhysicsManager : MonoBehaviour
         foreach (Body body in bodies)
         {
             //Peso (Segunda ley de Newton) : Fuerza = masa * gravedad
-            body.targetnetForce += GravityVector * body.mass;
+            body.targetnetForce = body.targetnetForce + Vec3.Convert(GravityVector * body.mass);
             body.UpdateBody();
         }
     }

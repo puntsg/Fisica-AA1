@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class FloatingObject : MonoBehaviour
 {
-    [SerializeField] private Fluid fluid;
+    /*[SerializeField] private Fluid fluid;
 
     private Body body;
 
@@ -52,5 +52,5 @@ public class FloatingObject : MonoBehaviour
 
         float submergedHeight = surfaceHeight - objectBottomY;
         return body.size.x * submergedHeight * body.size.z;
-    }
+    }*/
 }

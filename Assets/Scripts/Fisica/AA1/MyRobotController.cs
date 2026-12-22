@@ -162,9 +162,16 @@ public class MyRobotController : MonoBehaviour
         currentSpeed = Mathf.Clamp(currentSpeed, -maxSpeed, maxSpeed);
         //transform.Translate(Vector3.forward * currentSpeed * Time.deltaTime);
         rb.MovePosition(rb.position + rb.rotation * Vector3.forward * currentSpeed * Time.fixedDeltaTime);
+
+
         //Rotación to' suave chaval
         if (moveInput.x != 0)
-            currentTurnSpeed += moveInput.x * turnAcceleration * Time.fixedDeltaTime;
+        {
+            if((moveInput.x > 0 && currentTurnSpeed < 0) || (moveInput.x < 0 && currentTurnSpeed > 0))
+                currentTurnSpeed += moveInput.x * (turnAcceleration*4) * Time.fixedDeltaTime;
+            else
+                currentTurnSpeed += moveInput.x * turnAcceleration * Time.fixedDeltaTime;
+        }
         else
         {
             if (currentTurnSpeed > 0)
@@ -208,53 +215,6 @@ public class MyRobotController : MonoBehaviour
 
         });
 
-        //armRotationEnabled = false;
-        //LeanTween.value(armRotationX,0,2).setOnUpdate(delegate(float r){
-        //    float delta = r - armRotationX;
-        //    Vector3 axis = bodyTransform.right;
-        //    for (int i = 0; i < armSegments.Count; i++)
-        //        FK.ApplyFK(jointsTransform, axis, delta, true, i+1);
-        //    armRotationX = r;
-
-        //}).setOnComplete(delegate (){
-        //    armRotationEnabled=true;
-        //});
-
-        //LeanTween.value(armRotationZ, 0, 2).setOnUpdate(delegate (float r) {
-        //    float delta = r - armRotationZ ;
-        //    Vector3 axis = bodyTransform.forward;
-        //    for (int i = 0; i < armSegments.Count; i++)
-        //        FK.ApplyFK(jointsTransform, axis, delta, true, i+1);
-        //    armRotationZ = r;
-        //});
-
-        //shovelRotationEnabled = false;
-        //LeanTween.value(shovelRotation, 0, 2).setOnUpdate(delegate (float r) {
-        //    float delta = r - shovelRotation;
-        //    FK.ApplyFK(jointsTransform, jointsTransform[jointsTransform.Count - 1].right, delta, true, jointsTransform.Count - 1);
-        //    shovelRotation = r;
-
-        //}).setOnComplete(delegate () {
-        //    shovelRotationEnabled = true;
-        //});
-
-        //bodyRotationEnabled = false;
-        //LeanTween.value(bodyRotation, 0, 2).setOnUpdate(delegate (float r) {
-        //    float delta = r - bodyRotation;
-        //    FK.ApplyFK(jointsTransform, transform.up, delta, true, 0);
-        //    bodyRotation = r;
-
-        //}).setOnComplete(delegate () {
-
-        //    CustomQuaternion root = ToCustomQuaternion(transform.rotation);
-        //    for(int i = 0; i < jointsTransform.Count; i++)
-        //    {
-        //        jointsTransform[i].position = transform.position + Rotator.QuaternionRot(initPos[i], root);
-        //        jointsTransform[i].rotation = ToQuaternion(CustomQuaternion.Multiply(root, initRot[i]));
-        //    }
-
-        //    bodyRotationEnabled = true;
-        //});
     }
     void MoveArm()
     {
@@ -269,8 +229,8 @@ public class MyRobotController : MonoBehaviour
         float deltaZ = newArmAngleZ - armRotationZ;
         for (int i = 0; i < armSegments.Count; i++)
         {
-            FK.ApplyFK(jointsTransform, bodyTransform.right, deltaX, true, i+1);
-            FK.ApplyFK(jointsTransform, bodyTransform.forward, deltaZ, true, i+1);
+            FK.ApplyFK(jointsTransform, Vec3.Convert(bodyTransform.GetComponent<CustomTransform>().right), deltaX, true, i + 1);
+            FK.ApplyFK(jointsTransform, Vec3.Convert(bodyTransform.GetComponent<CustomTransform>().forward), deltaZ, true, i + 1);
         }
         armRotationX = newArmAngleX;
         armRotationZ = newArmAngleZ;
@@ -280,7 +240,7 @@ public class MyRobotController : MonoBehaviour
         float newShovel = shovelRotation + mouseWheelInput * shovelSpeed;
         newShovel = Mathf.Clamp(newShovel, shovelJoint.MinAngle, shovelJoint.MaxAngle);
         float delta = newShovel - shovelRotation;
-        FK.ApplyFK(jointsTransform, jointsTransform[jointsTransform.Count-1].right, delta, true, jointsTransform.Count - 1);
+        FK.ApplyFK(jointsTransform, Vec3.Convert(jointsTransform[jointsTransform.Count-1].GetComponent<CustomTransform>().right), delta, true, jointsTransform.Count - 1);
         shovelRotation = newShovel;
     }
     void MoveBody()
@@ -288,7 +248,7 @@ public class MyRobotController : MonoBehaviour
         float newBody = bodyRotation + mouseInput.x * rotationSpeed;
         newBody %= (2 * Mathf.PI);
         float delta = newBody - bodyRotation;
-        FK.ApplyFK(jointsTransform, transform.up, delta, true, 0);
+        FK.ApplyFK(jointsTransform, Vec3.Convert(transform.GetComponent<CustomTransform>().up), delta, true, 0);
         bodyRotation = newBody;
     }
 }

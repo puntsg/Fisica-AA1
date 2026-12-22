@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Gradient : MonoBehaviour
+public class SimplifiedGradient : MonoBehaviour
 {
     public Transform Joint0;
     public Transform Joint1;
@@ -80,8 +80,6 @@ public class Gradient : MonoBehaviour
         gradientVector = new Vector3(DCostDX, DCostDY, DCostDZ);
 
         return gradientVector;
-
-
     }
 
 

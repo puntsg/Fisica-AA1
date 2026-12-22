@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class AstralBodyManager : MonoBehaviour
-{
+{/*
     public static AstralBodyManager instance;
 
     public float fixedStep = 0.01f;
@@ -83,5 +83,5 @@ public class AstralBodyManager : MonoBehaviour
                 astralBodies[j].targetnetForce -= force;
             }
         }
-    }
+    }*/
 }

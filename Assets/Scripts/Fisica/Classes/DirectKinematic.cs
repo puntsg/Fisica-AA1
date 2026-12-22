@@ -40,19 +40,20 @@ public static class FK
 
             CustomQuaternion rotation = new CustomQuaternion(c, axis.x * s, axis.y * s, axis.z * s);
 
-            Vector3 pivot = joints[joint].position;
+            Vec3 pivot = Vec3.Convert(joints[joint].position);
             for (int i = joint; i < joints.Count; i++)
             {
                 if (i > joint)
                 {
-                    Vector3 pseudoLink = joints[i].position - pivot;
-                    Vector3 newPseudoLunk = Rotator.QuaternionRot(pseudoLink, rotation);
-                    joints[i].position = pivot + newPseudoLunk;
+                    Vec3 pseudoLink = Vec3.Convert(joints[i].position - Vec3.Convert(pivot));
+                    Vec3 newPseudoLunk = Vec3.Convert(Rotator.QuaternionRot(Vec3.Convert(pseudoLink), rotation));
+                    joints[i].position = (Vec3.Convert(pivot) + Vec3.Convert(newPseudoLunk));
                 }
-                Quaternion current = joints[i].rotation;
-                CustomQuaternion currentRotation = new CustomQuaternion(current.w, current.x, current.y, current.z);
-                CustomQuaternion result = CustomQuaternion.Multiply(rotation, currentRotation);
-                joints[i].rotation = new Quaternion(result.x, result.y, result.z, result.w);
+                if (transformRotate)
+                {
+                    CustomQuaternion currentRotation = CustomQuaternion.Convert(joints[i].rotation);
+                    joints[i].rotation = CustomQuaternion.Convert(CustomQuaternion.Multiply(rotation, currentRotation));
+                }
             }
         }
     }

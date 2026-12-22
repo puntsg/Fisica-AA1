@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class AstralBody : Body
 {
-    public Color trailColor = Color.white;
+    /*public Color trailColor = Color.white;
     public float trailTime = 5f;
     public float trailWidth = 0.1f;
 
@@ -27,5 +27,5 @@ public class AstralBody : Body
         base.ResetBody();
         if (trail != null) 
             trail.Clear();
-    }
+    }*/
 }
