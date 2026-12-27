@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
 public class Vec3
 {
@@ -55,6 +54,23 @@ public class Vec3
     public static Vec3 operator /(float b, Vec3 a) => new Vec3(b / a.x, b / a.y, b / a.z);
 
     public static Vec3 operator -(Vec3 a) => new Vec3(-a.x, -a.y , -a.z);
+
+    //Formula sacada de https://ludobloom.com/tutorials/quaternion.html
+    public static Vec3 operator *(CustomQuaternion a, Vec3 b)
+    {
+        CustomQuaternion vectorQuaternion, inverseQuaternion, result;
+
+        //vectorQuaternion = QUATERNION(vector.x, vector.y, vector.z, 0.0f);
+        //inverseQuaternion = Quaternion_inverted(quaternion);
+        //result = Quaternion_multiplied(vectorQuaternion, inverseQuaternion);
+        //result = Quaternion_multiplied(quaternion, result);
+        //return VECTOR3f(result.x, result.y, result.z);
+        vectorQuaternion = new CustomQuaternion(0, Vec3.Convert(b));
+        inverseQuaternion = a.GetInversedQuaternion();
+        result = CustomQuaternion.Multiply(vectorQuaternion, inverseQuaternion);
+        result = CustomQuaternion.Multiply(a, result);
+        return new Vec3(result.x, result.y, result.z);
+    }
 
     public static float DotProduct(Vec3 a, Vec3 b) => ((a.x * b.x) + (a.y * b.y) + (a.z * b.z));
     

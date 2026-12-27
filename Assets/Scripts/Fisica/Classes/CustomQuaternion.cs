@@ -53,14 +53,15 @@ public class CustomQuaternion
             z / norm
          );
     }
-    public CustomQuaternion GetInversedQuaternion()
+    public CustomQuaternion GetInversedQuaternion() => GetInversedQuaternion(this);
+    public static CustomQuaternion GetInversedQuaternion(CustomQuaternion q)
     {
-        float norm = GetQuatNorm();
+        float norm = q.GetQuatNorm();
         return new CustomQuaternion(
-            w/norm, 
-            x/norm, 
-            y/norm,
-            z/norm
+            q.w/norm, 
+            -q.x/norm, 
+            -q.y/norm,
+            -q.z/norm
          );
     }
     public static CustomQuaternion Multiply(CustomQuaternion a, CustomQuaternion b)
@@ -262,4 +263,5 @@ public class CustomQuaternion
 
         return matrix;
     }
+    
 }
