@@ -12,6 +12,7 @@ public class CollisionManager : MonoBehaviour
     {
         for (int i = 0; i < colliders.Count; i++)
         {
+            colliders[i].previousObjects = new List<GameObject>(colliders[i].collidedObjects);
             colliders[i].collidedObjects.Clear();
             colliders[i].triggered = false;
         }
@@ -36,6 +37,33 @@ public class CollisionManager : MonoBehaviour
                 }
             }
         }
+
+        foreach (AABB collision in colliders)
+        {
+            foreach (GameObject go in collision.collidedObjects)
+                if (!collision.previousObjects.Contains(go))
+                    collision.oncollisionEntrer.Invoke(go);
+
+            foreach (GameObject go in collision.previousObjects)
+                if (!collision.collidedObjects.Contains(go))
+                    collision.oncollisionExit.Invoke(go);
+        }
+
+    }
+    public Vec3 ResolveCollision(AABB collision, Transform root, Vec3 velocity)
+    {
+        foreach (AABB other in colliders)
+        {
+            if (other.isStatic && collision.CollidesWith(other, out Vec3 normal, out float penetration))
+            {
+                root.position = Vec3.Convert(Vec3.Convert(root.position) + normal * penetration);
+
+                float against = Vec3.DotProduct(velocity, normal);
+                if (against < 0)
+                    velocity = velocity - normal * against;
+            }
+        }
+        return velocity;
     }
     public void ResolveBoxCollision(AABB box)
     {
@@ -47,7 +75,18 @@ public class CollisionManager : MonoBehaviour
                 box.transform.position = Vec3.Convert(Vec3.Convert(box.transform.position) + normal * penetration);
         }
     }
-    void ResolveCollision(AABB a, AABB b)
+    public void ResolveCollision(AABB a, Vec3 checkPos) {
+        foreach(AABB collider in colliders)
+        {
+            Vec3 normal;
+            float penetration;
+            if (collider.isStatic)
+            {
+
+            }
+        } 
+    }
+    public void ResolveCollision(AABB a, AABB b)
     {
         AABB sphere = null;
         AABB box = null;

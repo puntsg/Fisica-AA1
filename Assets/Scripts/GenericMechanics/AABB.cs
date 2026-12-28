@@ -8,6 +8,7 @@ public class AABB : MonoBehaviour
     [Serializable] public enum ECollisionShape { CUBIC, SPHERE }
 
     public ECollisionShape collisionShape;
+    public string collisionTag;
 
     public bool debugAABB;
     public float sphereRadius;
@@ -37,6 +38,7 @@ public class AABB : MonoBehaviour
     public bool collisionEnabled, triggered;
 
     public List<GameObject> collidedObjects;
+    [NonSerialized] public List<GameObject> previousObjects;
     public UnityEvent<GameObject> oncollisionEntrer;
     public UnityEvent<GameObject> oncollisionExit;
 
@@ -45,21 +47,35 @@ public class AABB : MonoBehaviour
         if (CollisionManager.instance != null) 
             CollisionManager.instance.colliders.Remove(this); 
     }
-    
-    public bool CollidesWith(AABB other)
+    public bool CollidesWith(AABB other) => CollidesWith(other, out Vec3 normal, out float penetration);
+
+    public bool CollidesWith(AABB other, out Vec3 normal, out float penetration)
     {
         if (collisionShape == ECollisionShape.SPHERE && other.collisionShape == ECollisionShape.SPHERE)
-            return SphereVsSphere(other);
+            return SphereSphereCollision(other, out normal, out penetration);
         if (collisionShape == ECollisionShape.SPHERE && other.collisionShape == ECollisionShape.CUBIC)
-            return SphereVsBox(other);
+            return SphereBoxCollision(other, out normal, out penetration);
         if (collisionShape == ECollisionShape.CUBIC && other.collisionShape == ECollisionShape.SPHERE)
-            return other.SphereVsBox(this);
-        return BoxVsBox(other);
+        {
+            bool collides = other.SphereBoxCollision(this, out normal, out penetration);
+            normal = -normal;
+            return collides;
+        }
+        return BoxBoxCollision(other, out normal, out penetration);
+    }
+
+    public bool SphereSphereCollision(AABB other, out Vec3 normal, out float penetration)
+    {
+
+        Vec3 diff = center - other.center;
+        float distance = diff.GetMagnitude();
+        penetration = sphereRadius + other.sphereRadius - distance;
+        normal = distance > 0 ? diff / distance : Vec3.up;
+        return penetration > 0;
     }
 
     bool SphereVsSphere(AABB other)
     {
-        //Colision esfera-esfera : Choque = distancia entre centros < radio1 + radio2
         float dx = other.center.x - center.x;
         float dy = other.center.y - center.y;
         float dz = other.center.z - center.z;

@@ -17,7 +17,9 @@ public class DroneController : MonoBehaviour
     [Header("Animation")]
     public GameObject[] clockwiseHelix;
     public GameObject[] nonClockwiseHelix;
-    
+
+    [Header("collisions")]
+    public AABB[] collisions;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -25,6 +27,8 @@ public class DroneController : MonoBehaviour
         //Esto es para que el retón no escape de la pantalla, ni caso
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+
+        collisions = GetComponentsInChildren<AABB>();
     }
 
     // Update is called once per frame
@@ -114,10 +118,16 @@ public class DroneController : MonoBehaviour
 
         //fija nueva pos final
         pos = pos + moveDir * Time.deltaTime;
-
         transform.position = Vec3.Convert(pos);
-    }
 
+        //Repasa colisión
+        foreach (AABB collision in collisions)
+            moveDir = CollisionManager.instance.ResolveCollision(collision, transform, moveDir);
+
+        //Nueva velocidad para salir de la colisión
+        currentVelocity = new Vec3(Vec3.DotProduct(moveDir, rot.right), Vec3.DotProduct(moveDir, rot.up), Vec3.DotProduct(moveDir, rot.forward));
+
+    }
     void MoveHelix()
     {
         foreach (GameObject go in clockwiseHelix)
