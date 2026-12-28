@@ -1,4 +1,5 @@
 using UnityEngine;
+using static UnityEngine.GraphicsBuffer;
 
 public class DroneController : MonoBehaviour
 {
@@ -21,6 +22,19 @@ public class DroneController : MonoBehaviour
     [Header("collisions")]
     public AABB[] collisions;
 
+    [Header("Targets")]
+    public float targetDisplacementSpeed = .5f;
+    public GameObject leftTarget;
+    public Vec3 minLeftBounds = -Vec3.one;
+    public Vec3 maxLeftBounds = Vec3.one;
+    public GameObject rightTarget;
+    public Vec3 minRightBounds = -Vec3.one;
+    public Vec3 maxRightBounds = Vec3.one;
+
+    [Header("control")]
+    bool canRotate = false;
+
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -34,23 +48,26 @@ public class DroneController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        MoveArmTargets();
         RotateDrone();
         MoveDrone();
         MoveHelix();
     }
     void RotateDrone()
     {
-        //Mismo codigo que Otto
-        Vector2 mouseInput = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
-        float angle = mouseInput.x * Time.deltaTime;
-        CustomQuaternion turn = CustomQuaternion.FromEuler(Vec3.up * angle);
-        transform.rotation = CustomQuaternion.Convert(CustomQuaternion.Multiply(turn, CustomQuaternion.Convert(transform.rotation)));
+        if (canRotate)
+        {
+            //Mismo codigo que Otto
+            Vector2 mouseInput = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
+            float angle = mouseInput.x * Time.deltaTime;
+            CustomQuaternion turn = CustomQuaternion.FromEuler(Vec3.up * angle);
+            transform.rotation = CustomQuaternion.Convert(CustomQuaternion.Multiply(turn, CustomQuaternion.Convert(transform.rotation)));
 
-        //Rotación de la camara
-        cameraAngle += mouseInput.y * cameraSpeed* Time.deltaTime;
-        cameraAngle = Mathf.Clamp(cameraAngle, minCameraAngle, maxCameraAngle);
-        Camera.transform.localRotation = CustomQuaternion.Convert(CustomQuaternion.FromEuler(new Vec3(cameraAngle, 0, 0) * Mathf.PI / 180f));
-
+            //Rotación de la camara
+            cameraAngle += mouseInput.y * cameraSpeed * Time.deltaTime;
+            cameraAngle = Mathf.Clamp(cameraAngle, minCameraAngle, maxCameraAngle);
+            Camera.transform.localRotation = CustomQuaternion.Convert(CustomQuaternion.FromEuler(new Vec3(cameraAngle, 0, 0) * Mathf.PI / 180f));
+        }
     }
     void MoveDrone()
     {
@@ -139,6 +156,35 @@ public class DroneController : MonoBehaviour
         {
             CustomQuaternion turn = CustomQuaternion.FromEuler(Vec3.up * -180 * Time.deltaTime);
             go.transform.localRotation = CustomQuaternion.Convert(CustomQuaternion.Multiply(CustomQuaternion.Convert(go.transform.localRotation), turn));
+        }
+    }
+
+    void MoveArmTargets()
+    {
+        bool movingLeft = Input.GetMouseButton(0);
+        bool movingRight = Input.GetMouseButton(1);
+        if(movingLeft || movingRight)
+            canRotate = false;
+        else
+            canRotate = true;
+        
+        if (movingLeft)
+        {
+            Vec3 mouseInput = new Vec3(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"), Input.mouseScrollDelta.y * 10);
+            Vec3 targetPos = Vec3.Convert(leftTarget.transform.localPosition) + mouseInput * targetDisplacementSpeed * Time.deltaTime;
+            targetPos.x = Mathf.Clamp(targetPos.x, minLeftBounds.x, maxLeftBounds.x);
+            targetPos.y = Mathf.Clamp(targetPos.y, minLeftBounds.y, maxLeftBounds.y);
+            targetPos.z = Mathf.Clamp(targetPos.z, minLeftBounds.z, maxLeftBounds.z);
+            leftTarget.transform.localPosition = Vec3.Convert(targetPos);
+        }
+        if (movingRight)
+        {
+            Vec3 mouseInput = new Vec3(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"), Input.mouseScrollDelta.y * 10);
+            Vec3 targetPos = Vec3.Convert(rightTarget.transform.localPosition) + mouseInput * targetDisplacementSpeed * Time.deltaTime;
+            targetPos.x = Mathf.Clamp(targetPos.x, minRightBounds.x, maxLeftBounds.x);
+            targetPos.y = Mathf.Clamp(targetPos.y, minRightBounds.y, maxLeftBounds.y);
+            targetPos.z = Mathf.Clamp(targetPos.z, minRightBounds.z, maxLeftBounds.z);
+            rightTarget.transform.localPosition = Vec3.Convert(targetPos);
         }
     }
 }

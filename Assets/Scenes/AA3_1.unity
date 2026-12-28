@@ -257,6 +257,12 @@ MonoBehaviour:
   oncollisionExit:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &646316382 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5933976910235321487, guid: c7e579c04839aed4f896f434d1db7cff,
+    type: 3}
+  m_PrefabInstance: {fileID: 2998236602283494638}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &646316383 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8863052986465303047, guid: c7e579c04839aed4f896f434d1db7cff,
@@ -378,6 +384,12 @@ MonoBehaviour:
   oncollisionExit:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &1096855907 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4783708528289621982, guid: c7e579c04839aed4f896f434d1db7cff,
+    type: 3}
+  m_PrefabInstance: {fileID: 2998236602283494638}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1096855908 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6770564240589988345, guid: c7e579c04839aed4f896f434d1db7cff,
@@ -792,6 +804,16 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0.287
       objectReference: {fileID: 0}
+    - target: {fileID: 7197785392326892393, guid: c7e579c04839aed4f896f434d1db7cff,
+        type: 3}
+      propertyPath: leftTarget
+      value: 
+      objectReference: {fileID: 646316382}
+    - target: {fileID: 7197785392326892393, guid: c7e579c04839aed4f896f434d1db7cff,
+        type: 3}
+      propertyPath: rightTarget
+      value: 
+      objectReference: {fileID: 1096855907}
     - target: {fileID: 8863052986465303047, guid: c7e579c04839aed4f896f434d1db7cff,
         type: 3}
       propertyPath: m_LocalPosition.y
@@ -1031,6 +1053,10 @@ MonoBehaviour:
     - {fileID: 4328320772539840220}
     subarms: []
     target: {fileID: 1096855908}
+    targetPos:
+      x: 0
+      y: 0
+      z: 0
   distances: []
   tolerance: 0.02
   maxIterations: 10
